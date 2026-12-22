@@ -7,8 +7,9 @@
 A cheerful corgi in a tiny astronaut suit floats in zero gravity beside a
 porthole window overlooking Earth, slurping instant ramen with chopsticks
 while noodles, broth droplets and toppings drift around it. The picture is
-an original procedural illustration drawn entirely in Python with Pillow at
-2x supersampling and downscaled to 1024x1024.
+an original procedural illustration drawn entirely in Python with a small
+stdlib-only rasterizer (zlib/struct PNG encoder, no third-party packages)
+at 2x supersampling and downscaled to 1024x1024.
 
 ## Run it
 
@@ -17,7 +18,8 @@ python3 main.py
 ```
 
 Writes `/output/entry.png` (1024x1024); if `/output` is not writable it
-writes `entry.png` next to `main.py` instead. Requires Pillow.
+writes `entry.png` next to `main.py` instead. Python 3 standard library
+only — no third-party packages required.
 
 ---
 
