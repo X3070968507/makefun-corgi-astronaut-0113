@@ -219,7 +219,7 @@ class Canvas:
                     if glyph[row][col] == "#":
                         x = x_start + (ci * 6 + col) * unit
                         y = y_start + row * unit
-                        self.rect(x, y, x + unit * 0.94, y + unit * 0.94,
+                        self.rect(x, y, x + unit * 1.03, y + unit * 1.03,
                                   color)
 
 
@@ -285,12 +285,23 @@ def draw_window(cv):
     for bx, by, br in [(ex - 250, ey - 210, 150), (ex - 90, ey - 90, 110),
                        (ex + 190, ey - 260, 130), (ex + 60, ey + 60, 95),
                        (ex - 300, ey + 40, 80)]:
-        for _ in range(9):
-            ox = rng.uniform(-br, br) * 0.8
+        for _ in range(16):
+            ox = rng.uniform(-br, br) * 0.85
             oy = rng.uniform(-br, br) * 0.55
-            cv.circle(bx + ox, by + oy, rng.uniform(br * 0.35, br * 0.62),
-                      rng.choice([(84, 186, 110), (64, 164, 96),
-                                  (120, 200, 120)]))
+            cv.circle(bx + ox, by + oy, rng.uniform(br * 0.2, br * 0.42),
+                      rng.choice([(76, 172, 104), (58, 150, 90),
+                                  (104, 188, 112), (140, 196, 120)]))
+    # polar cap, drifting clouds, night shading at the far limb
+    cv.ellipse(ex - 40, ey - er + 46, 250, 72, (240, 248, 255), alpha=235)
+    for _ in range(26):
+        x = rng.uniform(ex - er * 0.85, ex + er * 0.55)
+        y = rng.uniform(ey - er * 0.8, ey + er * 0.35)
+        w = rng.uniform(70, 190)
+        for k in range(3):
+            cv.ellipse(x + k * w * 0.34, y + rng.uniform(-8, 8),
+                       w * 0.3, rng.uniform(15, 27),
+                       (255, 255, 255), alpha=rng.randint(120, 200))
+    cv.ellipse(ex + er - 60, ey, 230, er, (6, 20, 70), alpha=105)
     cv.clip = None
     cv.ellipse_ring(cx, cy, r, r, 8, (90, 200, 255), alpha=160)
     for i in range(12):
@@ -309,10 +320,10 @@ def draw_corgi(cv):
     cv.circle(430, 1300, 52, RED, outline=INK, ow=7)
     cv.circle(430, 1450, 36, GOLD, outline=INK, ow=7)
     # legs + boots (dangling, zero-g)
-    cv.line([(620, 1500), (540, 1680), (470, 1760)], SUIT_SH, 150)
-    cv.line([(620, 1500), (540, 1680), (470, 1760)], SUIT, 118)
-    cv.line([(900, 1520), (1010, 1660), (1120, 1700)], SUIT_SH, 150)
-    cv.line([(900, 1520), (1010, 1660), (1120, 1700)], SUIT, 118)
+    cv.line([(620, 1500), (540, 1680), (465, 1795)], SUIT_SH, 150)
+    cv.line([(620, 1500), (540, 1680), (465, 1795)], SUIT, 118)
+    cv.line([(900, 1520), (1010, 1660), (1145, 1735)], SUIT_SH, 150)
+    cv.line([(900, 1520), (1010, 1660), (1145, 1735)], SUIT, 118)
     for bx, by in [(440, 1790), (1160, 1720)]:
         cv.rounded_rect(bx - 120, by - 60, bx + 120, by + 50, 55, RED,
                         outline=INK, ow=10)
@@ -325,6 +336,11 @@ def draw_corgi(cv):
     cv.rounded_rect(470, 1330, 1060, 1620, 210, (226, 233, 248))
     cv.rounded_rect(470, 1010, 1060, 1620, 210, SUIT, alpha=0,
                     outline=INK, ow=12)
+    cv.arc(765, 1340, 230, 260, 300, 80, SUIT_SH, 10)
+    cv.line([(765, 1040), (765, 1120)], SUIT_SH, 8)
+    cv.rounded_rect(512, 1052, 700, 1112, 18, (255, 246, 226),
+                    outline=INK, ow=7)
+    cv.text(606, 1083, "CORGI-1", 44, INK)
     # belt
     cv.rounded_rect(478, 1460, 1052, 1552, 44, (70, 92, 150),
                     outline=INK, ow=9)
@@ -341,23 +357,30 @@ def draw_corgi(cv):
                     alpha=235, outline=INK, ow=6)
     cv.text(860, 1202, "O2", 52, INK)
     # mission patch
-    cv.circle(968, 1085, 58, (46, 110, 200), outline=INK, ow=8)
-    star(cv, 968, 1085, 34, GOLD)
+    cv.circle(540, 1245, 52, (46, 110, 200), outline=INK, ow=8)
+    star(cv, 540, 1245, 30, GOLD)
     # left arm reaching to the ramen cup
     cv.line([(1010, 1180), (1180, 1280), (1270, 1245)], SUIT_SH, 132)
     cv.line([(1010, 1180), (1180, 1280), (1270, 1245)], SUIT, 104)
     # helmet + head
     hx, hy, hr = 765, 720, 392
     cv.circle(hx, hy + 18, hr + 16, (0, 0, 0), alpha=70)
-    for ex, flip in [(hx - 225, -1), (hx + 225, 1)]:
-        cv.polygon([(ex - 100, hy - 140), (ex + flip * 18, hy - 372),
-                    (ex + 122, hy - 112)], ORANGE, outline=INK, ow=10)
-        cv.polygon([(ex - 44, hy - 162), (ex + flip * 14, hy - 298),
-                    (ex + 66, hy - 140)], PINK)
+    for ex, flip in [(hx - 210, -1), (hx + 210, 1)]:
+        cv.polygon([(ex - 96, hy - 118), (ex + flip * 12, hy - 308),
+                    (ex + 112, hy - 96)], ORANGE, outline=INK, ow=10)
+        cv.polygon([(ex - 42, hy - 140), (ex + flip * 8, hy - 248),
+                    (ex + 60, hy - 122)], PINK)
     cv.ellipse(hx, hy + 7, 300, 292, ORANGE, outline=INK, ow=11)
-    cv.polygon([(hx - 62, hy - 285), (hx + 62, hy - 285), (hx + 150, hy + 90),
-                (hx, hy + 300), (hx - 150, hy + 90)], CREAM)
+    cv.polygon([(hx - 40, hy - 282), (hx + 40, hy - 282), (hx + 78, hy - 120),
+                (hx + 150, hy + 90), (hx, hy + 300), (hx - 150, hy + 90),
+                (hx - 78, hy - 120)], CREAM)
     cv.ellipse(hx, hy + 177, 185, 122, CREAM)
+    cv.ellipse(hx - 218, hy + 105, 68, 45, (250, 160, 150), alpha=170)
+    cv.ellipse(hx + 218, hy + 105, 68, 45, (250, 160, 150), alpha=170)
+    cv.arc(hx - 150, hy - 62, 66, 44, 195, 330, ORANGE_D, 16)
+    cv.arc(hx + 150, hy - 62, 66, 44, 210, 345, ORANGE_D, 16)
+    for fx, fy in [(-150, 150), (-118, 178), (150, 150), (118, 178)]:
+        cv.circle(hx + fx, hy + fy, 8, (190, 130, 90))
     for ex in (hx - 150, hx + 150):
         cv.ellipse(ex, hy - 30, 52, 65, (40, 30, 34))
         cv.circle(ex + 18, hy - 58, 19, (255, 255, 255))
@@ -369,6 +392,10 @@ def draw_corgi(cv):
     # glass helmet dome
     cv.ellipse_ring(hx, hy, hr, hr, 16, (190, 225, 255))
     cv.ellipse_ring(hx, hy, hr, hr, 5, INK)
+    cv.arc(hx, hy, hr - 52, hr - 52, 178, 262, (255, 255, 255), 30,
+           alpha=200)
+    cv.arc(hx, hy, hr - 118, hr - 118, 196, 256, (255, 255, 255), 15,
+           alpha=140)
     # helmet base ring + lamps
     cv.rounded_rect(hx - 330, hy + 300, hx + 330, hy + 392, 46,
                     (178, 192, 220), outline=INK, ow=10)
@@ -380,16 +407,16 @@ def draw_ramen(cv):
     cup_x, cup_y = 1405, 1305
     mouth = (765, 945)
     lift = (1245, 905)
-    for i in range(9):
-        off = (i - 4) * 17
+    for i in range(7):
+        off = (i - 3) * 19
         wavy(cv, cup_x - 90 + off, cup_y - 150,
              lift[0] + off * 0.5, lift[1] + abs(off) * 0.4,
-             34, 3.2, NOODLE_D if i % 2 else NOODLE, 17, phase=i * 0.9)
-    for i in range(7):
-        off = (i - 3) * 15
+             38, 3.2, NOODLE_D if i % 2 else NOODLE, 15, phase=i * 0.9)
+    for i in range(5):
+        off = (i - 2) * 17
         wavy(cv, lift[0] + off * 0.4, lift[1] + off * 0.3,
              mouth[0] + off, mouth[1] + 30,
-             30, 2.6, NOODLE if i % 2 else NOODLE_D, 16, phase=i * 1.1)
+             36, 2.6, NOODLE if i % 2 else NOODLE_D, 14, phase=i * 1.1)
     for i, (lx, drop) in enumerate([(1160, 300), (1245, 380), (1330, 280)]):
         pts = [(lx + math.sin(t / 22.0) * 34, lift[1] + t)
                for t in range(0, drop, 14)]
@@ -421,12 +448,14 @@ def draw_ramen(cv):
     # raised arm with chopsticks
     cv.line([(1005, 1120), (1150, 1010), (1228, 918)], SUIT_SH, 128)
     cv.line([(1005, 1120), (1150, 1010), (1228, 918)], SUIT, 100)
+    cv.line([(1062, 1032), (1118, 1092)], RED, 26)
+    cv.line([(1102, 1000), (1158, 1060)], (70, 140, 220), 26)
     cv.line([(lift[0] - 6, lift[1] + 26), (lift[0] + 215, lift[1] - 235)],
             (150, 96, 52), 21)
     cv.line([(lift[0] + 34, lift[1] + 40), (lift[0] + 285, lift[1] - 160)],
             (176, 116, 64), 21)
     # paws (orange, toe beans)
-    for px, py in [(1240, 925), (1285, 1255)]:
+    for px, py in [(1240, 925), (1188, 1196)]:
         cv.ellipse(px, py, 82, 72, ORANGE, outline=INK, ow=10)
         for tx in (-42, 0, 42):
             cv.ellipse(px + tx, py - 36, 19, 22, CREAM, outline=INK, ow=5)
