@@ -355,13 +355,67 @@ def draw_floating(img):
     return d
 
 
+def draw_tether(img):
+    """Curly safety tether drifting from the backpack to the cabin wall."""
+    d = ImageDraw.Draw(img, "RGBA")
+    pts = []
+    for i in range(121):
+        t = i / 120
+        x = 360 - 300 * t + math.sin(t * 9.0) * 46 * t
+        y = 1420 + 430 * t + math.cos(t * 7.0) * 34 * t
+        pts.append((x, y))
+    thick_line(d, pts, (240, 120, 70), 24)
+    thick_line(d, pts[::2], (255, 190, 120), 9)
+    circle(d, 66, 1862, 44, (178, 192, 220), INK, 9)
+    circle(d, 66, 1862, 18, GOLD, INK, 6)
+    return d
+
+
+def draw_extras(img):
+    """Comic slurp bubble, seasoning packet, steam and suit details."""
+    d = ImageDraw.Draw(img, "RGBA")
+    # steam puffs curling off the cup in little spheres
+    for cx, cy, r in [(1300, 1005, 34), (1372, 945, 27), (1438, 1000, 22),
+                      (1245, 955, 20)]:
+        circle(d, cx, cy, r, (255, 255, 255, 120))
+        circle(d, cx + r * 0.7, cy + 8, r * 0.66, (255, 255, 255, 95))
+    # escaped seasoning packet, tilted
+    pkt = Image.new("RGBA", (300, 380), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pkt)
+    pd.rounded_rectangle([26, 26, 274, 354], 26, fill=(250, 196, 84), outline=INK, width=10)
+    pd.rectangle([26, 26, 274, 96], fill=RED)
+    pd.text((150, 190), "SOUP", font=font(64), fill=INK, anchor="mm")
+    pd.text((150, 262), "BASE", font=font(64), fill=INK, anchor="mm")
+    star(pd, 150, 322, 26, RED)
+    pkt = pkt.rotate(24, resample=Image.BICUBIC, expand=True)
+    img.paste(pkt, (1610, 1600), pkt)
+    d = ImageDraw.Draw(img, "RGBA")
+    # name tag + arm stripes on the suit
+    d.rounded_rectangle([512, 1052, 700, 1112], 18, fill=(255, 246, 226), outline=INK, width=7)
+    d.text((606, 1083), "CORGI-1", font=font(44), fill=INK, anchor="mm")
+    thick_line(d, [(1086, 1062), (1146, 1012)], RED, 26)
+    thick_line(d, [(1128, 1096), (1188, 1046)], (70, 140, 220), 26)
+    # comic bubble: the slurp heard around the station
+    bx, by = 330, 250
+    d.polygon([(bx + 150, by + 105), (bx + 330, by + 330), (bx + 60, by + 128)],
+              fill=(255, 252, 244), outline=INK, width=9)
+    d.ellipse([bx - 265, by - 140, bx + 265, by + 140], fill=(255, 252, 244),
+              outline=INK, width=11)
+    d.text((bx, by - 8), "SLURP!", font=font(118), fill=RED, anchor="mm")
+    for cx, cy in [(bx - 205, by - 92), (bx + 205, by + 88)]:
+        star(d, cx, cy, 30, GOLD)
+    return d
+
+
 def main():
     img = Image.new("RGB", (W, H), SPACE)
     draw_background(img)
     draw_window(img)
+    draw_tether(img)
     draw_corgi(img)
     draw_ramen(img)
     draw_floating(img)
+    draw_extras(img)
     out = img.resize((1024, 1024), Image.LANCZOS)
     try:
         os.makedirs("/output", exist_ok=True)
