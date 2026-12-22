@@ -292,7 +292,7 @@ def draw_window(cv):
                       rng.choice([(76, 172, 104), (58, 150, 90),
                                   (104, 188, 112), (140, 196, 120)]))
     # polar cap, drifting clouds, night shading at the far limb
-    cv.ellipse(ex - 40, ey - er + 46, 250, 72, (240, 248, 255), alpha=235)
+    cv.ellipse(ex - 30, ey - er + 30, 165, 42, (240, 248, 255), alpha=215)
     for _ in range(26):
         x = rng.uniform(ex - er * 0.85, ex + er * 0.55)
         y = rng.uniform(ey - er * 0.8, ey + er * 0.35)
@@ -300,7 +300,7 @@ def draw_window(cv):
         for k in range(3):
             cv.ellipse(x + k * w * 0.34, y + rng.uniform(-8, 8),
                        w * 0.3, rng.uniform(15, 27),
-                       (255, 255, 255), alpha=rng.randint(120, 200))
+                       (255, 255, 255), alpha=rng.randint(95, 165))
     cv.ellipse(ex + er - 60, ey, 230, er, (6, 20, 70), alpha=105)
     cv.clip = None
     cv.ellipse_ring(cx, cy, r, r, 8, (90, 200, 255), alpha=160)
@@ -338,9 +338,9 @@ def draw_corgi(cv):
                     outline=INK, ow=12)
     cv.arc(765, 1340, 230, 260, 300, 80, SUIT_SH, 10)
     cv.line([(765, 1040), (765, 1120)], SUIT_SH, 8)
-    cv.rounded_rect(512, 1052, 700, 1112, 18, (255, 246, 226),
+    cv.rounded_rect(620, 1372, 910, 1432, 18, (255, 246, 226),
                     outline=INK, ow=7)
-    cv.text(606, 1083, "CORGI-1", 44, INK)
+    cv.text(765, 1402, "CORGI-1", 42, INK)
     # belt
     cv.rounded_rect(478, 1460, 1052, 1552, 44, (70, 92, 150),
                     outline=INK, ow=9)
@@ -411,12 +411,12 @@ def draw_ramen(cv):
         off = (i - 3) * 19
         wavy(cv, cup_x - 90 + off, cup_y - 150,
              lift[0] + off * 0.5, lift[1] + abs(off) * 0.4,
-             38, 3.2, NOODLE_D if i % 2 else NOODLE, 15, phase=i * 0.9)
+             24, 2.4, NOODLE_D if i % 2 else NOODLE, 15, phase=0.6)
     for i in range(5):
         off = (i - 2) * 17
         wavy(cv, lift[0] + off * 0.4, lift[1] + off * 0.3,
              mouth[0] + off, mouth[1] + 30,
-             36, 2.6, NOODLE if i % 2 else NOODLE_D, 14, phase=i * 1.1)
+             20, 2.0, NOODLE if i % 2 else NOODLE_D, 14, phase=0.6)
     for i, (lx, drop) in enumerate([(1160, 300), (1245, 380), (1330, 280)]):
         pts = [(lx + math.sin(t / 22.0) * 34, lift[1] + t)
                for t in range(0, drop, 14)]
@@ -462,6 +462,82 @@ def draw_ramen(cv):
         cv.ellipse(px, py + 27, 34, 25, PINK)
 
 
+def draw_tether(cv):
+    """Curly safety tether drifting from the backpack to the cabin wall."""
+    pts = []
+    for i in range(121):
+        t = i / 120
+        x = 360 - 300 * t + math.sin(t * 9.0) * 46 * t
+        y = 1420 + 430 * t + math.cos(t * 7.0) * 34 * t
+        pts.append((x, y))
+    cv.line(pts, (240, 120, 70), 24)
+    cv.line(pts[::2], (255, 190, 120), 9)
+    cv.circle(66, 1862, 44, (178, 192, 220), outline=INK, ow=9)
+    cv.circle(66, 1862, 18, GOLD, outline=INK, ow=6)
+
+
+def draw_floating(cv):
+    """Zero-gravity broth droplets and escaped ramen toppings."""
+    for cx, cy, r in [(1085, 700, 30), (1150, 860, 20), (1560, 1010, 36),
+                      (1715, 1185, 24), (1180, 1745, 30), (905, 1620, 19),
+                      (1760, 1560, 42), (330, 560, 22), (250, 820, 16)]:
+        cv.circle(cx, cy, r, (246, 176, 84), alpha=225,
+                  outline=(196, 128, 44), ow=5)
+        cv.circle(cx - r * 0.35, cy - r * 0.38, max(5, r * 0.28),
+                  (255, 246, 220), alpha=240)
+    # halved soft egg floating beside the helmet
+    ex, ey = 255, 705
+    cv.ellipse(ex, ey, 84, 108, (255, 250, 238), outline=INK, ow=9)
+    cv.circle(ex, ey + 8, 52, (250, 166, 52), outline=(214, 124, 34), ow=6)
+    cv.circle(ex - 18, ey - 14, 16, (255, 226, 160))
+    # narutomaki fish cake with pink swirl
+    nx, ny = 1785, 1300
+    cv.circle(nx, ny, 78, (255, 250, 242), outline=INK, ow=9)
+    pts = []
+    for i in range(70):
+        t = i / 69 * 4.4 * math.pi
+        r = 6 + i * 0.78
+        pts.append((nx + math.cos(t) * r, ny + math.sin(t) * r))
+    cv.line(pts, (244, 130, 160), 17)
+    # green onion rings scattered mid-air
+    for cx, cy, r in [(210, 1080, 26), (1605, 820, 22), (700, 1900, 28),
+                      (1830, 1740, 24), (185, 1330, 20), (1330, 1835, 26)]:
+        cv.ellipse_ring(cx, cy, r, r, 15, (92, 196, 104))
+        cv.ellipse_ring(cx, cy, r, r, 4, (52, 140, 70))
+    # runaway noodle curls and sparkle stars
+    pts = [(430 + i * 9, 1940 + math.sin(i / 4.2) * 44) for i in range(46)]
+    cv.line(pts, NOODLE, 16)
+    pts = [(1180 + i * 8, 1960 + math.sin(i / 3.6 + 1.0) * 36)
+           for i in range(40)]
+    cv.line(pts, NOODLE_D, 15)
+    for cx, cy, r in [(240, 300, 42), (1120, 300, 34), (1880, 1080, 38),
+                      (180, 1660, 34), (1020, 1900, 30)]:
+        star(cv, cx, cy, r)
+
+
+def draw_extras(cv):
+    """Steam puffs, escaped seasoning packet and the slurp bubble."""
+    for cx, cy, r in [(1300, 1005, 34), (1372, 945, 27), (1438, 1000, 22),
+                      (1245, 955, 20)]:
+        cv.circle(cx, cy, r, (255, 255, 255), alpha=110)
+        cv.circle(cx + r * 0.7, cy + 8, r * 0.66, (255, 255, 255), alpha=85)
+    # seasoning packet drifting bottom-right
+    cv.rounded_rect(1640, 1626, 1900, 1980, 26, (250, 196, 84),
+                    outline=INK, ow=10)
+    cv.rect(1648, 1634, 1892, 1704, RED)
+    cv.text(1770, 1816, "SOUP", 62, INK)
+    cv.text(1770, 1896, "BASE", 62, INK)
+    star(cv, 1770, 1952, 24, RED)
+    # comic bubble: the slurp heard around the station
+    bx, by = 330, 250
+    cv.polygon([(bx + 150, by + 105), (bx + 330, by + 330),
+                (bx + 60, by + 128)], (255, 252, 244), outline=INK, ow=9)
+    cv.ellipse(bx, by, 265, 140, (255, 252, 244), outline=INK, ow=11)
+    cv.text(bx, by - 4, "SLURP!", 88, RED)
+    star(cv, bx - 205, by - 92, 30, GOLD)
+    star(cv, bx + 205, by + 88, 30, GOLD)
+
+
 # ---------------------------------------------------------------- output
 def downscale(buf, w, h, factor):
     """Box-average downscale by an integer factor; returns (bytes, w, h)."""
@@ -504,8 +580,11 @@ def main():
     cv = Canvas(W, H)
     draw_background(cv)
     draw_window(cv)
+    draw_tether(cv)
     draw_corgi(cv)
     draw_ramen(cv)
+    draw_floating(cv)
+    draw_extras(cv)
     rgb, w, h = downscale(cv.buf, W, H, S)
     png = encode_png(rgb, w, h)
     try:
