@@ -137,13 +137,15 @@ def draw_window(img):
                    rng.choice([(84, 186, 110), (64, 164, 96), (120, 200, 120)]))
     # polar cap + clouds
     sd.ellipse([ex - 260, ey - er - 30, ex + 260, ey - er + 130], fill=(240, 248, 255))
-    for _ in range(26):
-        x, y = rng.uniform(ex - er, ex + er), rng.uniform(ey - er, ey + er * 0.4)
-        w = rng.uniform(90, 240)
-        sd.rounded_rectangle([x, y, x + w, y + rng.uniform(22, 44)], 22,
-                             fill=(255, 255, 255, rng.randint(150, 225)))
-    # night shading on Earth limb
-    sd.ellipse([ex - er + 330, ey - er, ex + er + 260, ey + er], fill=(6, 20, 70, 120))
+    for _ in range(30):
+        x, y = rng.uniform(ex - er, ex + er * 0.7), rng.uniform(ey - er, ey + er * 0.4)
+        w = rng.uniform(80, 210)
+        for k in range(3):
+            sd.ellipse([x + k * w * 0.32, y + rng.uniform(-9, 9),
+                        x + k * w * 0.32 + w * 0.55, y + rng.uniform(30, 52)],
+                       fill=(255, 255, 255, rng.randint(140, 215)))
+    # gentle night shading only at the far limb
+    sd.ellipse([ex + er - 150, ey - er, ex + er + 320, ey + er], fill=(6, 20, 70, 105))
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
     img.paste(Image.composite(scene, Image.new("RGBA", (W, H), (0, 0, 0, 0)), mask), (0, 0), mask)
@@ -208,10 +210,10 @@ def draw_corgi(img):
     hx, hy, hr = 765, 720, 392
     circle(d, hx, hy + 18, hr + 16, (0, 0, 0, 70))
     # ears first (inside helmet)
-    for ex, flip in [(hx - 235, -1), (hx + 235, 1)]:
-        d.polygon([(ex - 105, hy - 150), (ex + flip * 30, hy - 430), (ex + 130, hy - 120)],
+    for ex, flip in [(hx - 225, -1), (hx + 225, 1)]:
+        d.polygon([(ex - 100, hy - 140), (ex + flip * 18, hy - 372), (ex + 122, hy - 112)],
                   fill=ORANGE, outline=INK, width=10)
-        d.polygon([(ex - 48, hy - 175), (ex + flip * 22, hy - 350), (ex + 72, hy - 150)],
+        d.polygon([(ex - 44, hy - 162), (ex + flip * 14, hy - 298), (ex + 66, hy - 140)],
                   fill=PINK)
     # head
     ellipse(d, [hx - 300, hy - 285, hx + 300, hy + 300], ORANGE, INK, 11)
@@ -314,12 +316,52 @@ def draw_ramen(img):
     return d
 
 
+def draw_floating(img):
+    """Zero-gravity broth droplets and escaped ramen toppings."""
+    d = ImageDraw.Draw(img, "RGBA")
+    # amber broth spheres with highlights, drifting away from the cup
+    for cx, cy, r in [(1085, 700, 30), (985, 820, 20), (1560, 1010, 36),
+                      (1715, 1185, 24), (1180, 1745, 30), (905, 1620, 19),
+                      (1760, 1560, 42), (330, 560, 22), (250, 820, 16)]:
+        circle(d, cx, cy, r, (246, 176, 84, 225), (196, 128, 44), 5)
+        circle(d, cx - r * 0.35, cy - r * 0.38, max(5, r * 0.28), (255, 246, 220, 240))
+    # halved soft egg floating top-left of the cup
+    ex, ey = 1035, 520
+    ellipse(d, [ex - 92, ey - 118, ex + 92, ey + 118], (255, 250, 238), INK, 9)
+    circle(d, ex, ey + 8, 56, (250, 166, 52), (214, 124, 34), 6)
+    circle(d, ex - 18, ey - 14, 17, (255, 226, 160))
+    # narutomaki fish cake with pink swirl
+    nx, ny = 1745, 1330
+    circle(d, nx, ny, 78, (255, 250, 242), INK, 9)
+    pts = []
+    for i in range(70):
+        t = i / 69 * 4.4 * math.pi
+        r = 6 + i * 0.78
+        pts.append((nx + math.cos(t) * r, ny + math.sin(t) * r))
+    thick_line(d, pts, (244, 130, 160), 17)
+    # green onion rings scattered mid-air
+    for cx, cy, r in [(900, 620, 26), (1605, 820, 22), (700, 1780, 28),
+                      (1830, 1740, 24), (420, 1180, 20), (1330, 1835, 26)]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(92, 196, 104), width=15)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(52, 140, 70), width=4)
+    # a runaway noodle curl and sparkle stars
+    pts = [(300 + i * 9, 1420 + math.sin(i / 4.2) * 52) for i in range(46)]
+    thick_line(d, pts, NOODLE, 16)
+    pts = [(1560 + i * 8, 1860 + math.sin(i / 3.6 + 1.0) * 44) for i in range(40)]
+    thick_line(d, pts, NOODLE_D, 15)
+    for cx, cy, r in [(240, 300, 42), (1120, 300, 34), (1880, 1080, 38),
+                      (180, 1660, 34), (1020, 1900, 30)]:
+        star(d, cx, cy, r)
+    return d
+
+
 def main():
     img = Image.new("RGB", (W, H), SPACE)
     draw_background(img)
     draw_window(img)
     draw_corgi(img)
     draw_ramen(img)
+    draw_floating(img)
     out = img.resize((1024, 1024), Image.LANCZOS)
     try:
         os.makedirs("/output", exist_ok=True)
